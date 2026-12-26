@@ -15,9 +15,10 @@ jobs:
           mkdir -p /tmp/orig_src
           cp -r lib /tmp/orig_src/lib
           cp pubspec.yaml /tmp/orig_src/pubspec.yaml
+          [ -d assets ] && cp -r assets /tmp/orig_src/assets || true
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -28,12 +29,16 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Generate Android files & restore original code
+      - name: Generate Android files & restore code
         run: |
           flutter create . --platforms=android
           rm -rf lib
           cp -r /tmp/orig_src/lib lib
           cp /tmp/orig_src/pubspec.yaml pubspec.yaml
+          [ -d /tmp/orig_src/assets ] && cp -r /tmp/orig_src/assets assets || true
+          if [ -d android_icons ]; then
+            cp -r android_icons/* android/app/src/main/res/
+          fi
 
       - name: Build Debug APK
         run: |
